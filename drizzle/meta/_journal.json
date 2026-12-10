@@ -15,6 +15,13 @@
       "when": 1792796223015,
       "tag": "0001_lucky_harrier",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796929294444,
+      "tag": "0002_person_observations",
+      "breakpoints": true
     }
   ]
 }
