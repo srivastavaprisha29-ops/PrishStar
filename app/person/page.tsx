@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { metrics, metricNames, type Metric, type Observation, type PersonFeed } from '../../lib/person';
 import styles from './person.module.css';
@@ -143,12 +142,13 @@ export default function PersonPage() {
   return (
     <main className={styles.shell}>
       <header className={styles.heading}>
-        <Link href="/">← PrishStar archive</Link>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Use full navigation between the private feed and public archive. */}
+        <a href="/">← PrishStar archive</a>
         <h1>My life feed</h1>
       </header>
       {error && <p className="alert" role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
-      {signIn ? <Link className={styles.action} href={signIn}>Sign in to see your feed</Link> : !feed ? (
+      {signIn ? <a className={styles.action} href={signIn}>Sign in to see your feed</a> : !feed ? (
         busy || !error ? <p role="status">Loading your feed…</p> :
           <button className={styles.action} onClick={() => void load(filter)}>Retry</button>
       ) : (
