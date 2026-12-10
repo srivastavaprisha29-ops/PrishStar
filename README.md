@@ -17,6 +17,8 @@
 | Path | Responsibility |
 | --- | --- |
 | `app/page.tsx` | Profile, stories, feed, journal, lists, reminders |
+| `app/person/` | Owner-only life feed and manual logging |
+| `app/api/person/` | Private observations, daily and weekly summaries, cursor-based history |
 | `app/api/entries/` | Entry retrieval, creation, publication, deletion |
 | `app/api/media/` | Uploads and byte-range media delivery |
 | `app/api/owner/` | Owner authentication and logout |
@@ -50,6 +52,31 @@ Public requests return published, unexpired entries and their associated media. 
 
 The original hosting integration uses managed identity and `PRISHSTAR_OWNER_EMAIL`.
 
+## Person API
+
+Open **My life feed** from the archive navigation. The owner can log sleep, water,
+workouts, screen time, focus, mood, notes, and custom metrics. Logs use the selected
+calendar date. Daily mood is averaged, and other numeric metrics are totaled by
+metric, name, and unit. Weekly sleep is averaged across the days with sleep logs.
+History loads older cards as you scroll and can be filtered by metric.
+
+`/api/person` uses the owner session and returns private, uncached responses. Its
+data lives in its own D1 table. The public archive and its transfer endpoints use
+the separate entries table.
+
+| Request | Behavior |
+| --- | --- |
+| `GET /api/person?day=2026-12-11` | Return history plus daily and weekly summaries ending on the selected date |
+| `GET /api/person?metric=sleep&cursor=…` | Read history by metric using the previous response's opaque `nextCursor` |
+| `POST /api/person` | Save a JSON observation |
+| `DELETE /api/person?id=…` | Delete a saved observation |
+
+Example body: `{"metric":"water","day":"2026-12-11","value":350,"note":"With lunch"}`.
+
+Built-in metric IDs are `sleep` (hours), `water` (millilitres), `workout`,
+`screen` and `focus` (minutes), and `mood` (1–5). A `custom` observation requires
+`label` and `unit`. A `note` requires text in `note` and omits `value`.
+
 ## Development
 
 Requires Node.js 22.13+ and pnpm 11.25.0.
@@ -66,6 +93,7 @@ Local D1 schema initialization:
 ```sh
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_slimy_spectrum.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_lucky_harrier.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_person_observations.sql
 ```
 
 Generate schema migrations with `pnpm run db:generate`. Local storage is separate from production.
