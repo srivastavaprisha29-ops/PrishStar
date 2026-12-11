@@ -7,7 +7,7 @@ export async function createOwnerSession(password: string, now=Date.now()):Promi
   const signature=await crypto.subtle.sign('HMAC',await key(password),encoder.encode(payload));return payload+'.'+encode(new Uint8Array(signature));
 }
 export async function validOwnerSession(token: string, password: string, now=Date.now()):Promise<boolean>{
-  if(password.length<20||token.length>2048)return false;
+  if(password.length<12||token.length>2048)return false;
   try{const parts=token.split('.');if(parts.length!==2)return false;const [payload,signature]=parts;
     if(!await crypto.subtle.verify('HMAC',await key(password),decode(signature),encoder.encode(payload)))return false;
     const data=JSON.parse(new TextDecoder().decode(decode(payload)));return typeof data.exp==='number'&&data.exp>now&&data.exp<=now+8*60*60*1000;

@@ -108,7 +108,7 @@ Repository secrets:
 | --- | --- |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account identifier |
 | `CLOUDFLARE_API_TOKEN` | Scoped provisioning and deployment token |
-| `PRISHSTAR_ADMIN_PASSWORD` | Owner password, minimum 20 characters |
+| `PRISHSTAR_ADMIN_PASSWORD` | Owner password, minimum 12 characters |
 
 The API token requires Workers Scripts Edit, D1 Edit, Workers R2 Storage Edit, and Account Settings Read. R2 and a Workers subdomain must be enabled.
 
