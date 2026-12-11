@@ -1,7 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import {existsSync,readFileSync,appendFileSync} from 'node:fs';
 const password=process.env.PRISHSTAR_ADMIN_PASSWORD;
-if(!password||password.length<20)throw new Error('Set PRISHSTAR_ADMIN_PASSWORD (at least 20 characters) in GitHub Actions secrets.');
+if(!password||password.length<12)throw new Error('Set PRISHSTAR_ADMIN_PASSWORD (at least 12 characters) in GitHub Actions secrets.');
 function run(args,input){const r=spawnSync(process.execPath,['node_modules/wrangler/bin/wrangler.js',...args],{encoding:'utf8',input,env:{...process.env,CI:'true'},maxBuffer:8*1024*1024});
  if(r.error)throw r.error;
  const output=(r.stdout||'')+(r.stderr||'');process.stdout.write(output);

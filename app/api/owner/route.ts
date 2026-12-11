@@ -3,7 +3,7 @@ import {createOwnerSession,passwordMatches} from '../../../lib/owner-session';
 export async function POST(req:Request){
   if(env.PRISHSTAR_HOST_MODE!=='cloudflare')return new Response('Use the hosting sign-in.',{status:404});
   if(req.headers.get('origin')!==new URL(req.url).origin)return new Response('Origin not allowed.',{status:403});
-  const expected=env.PRISHSTAR_ADMIN_PASSWORD;if(!expected||expected.length<20)return new Response('Owner sign-in is not configured.',{status:503});
+  const expected=env.PRISHSTAR_ADMIN_PASSWORD;if(!expected||expected.length<12)return new Response('Owner sign-in is not configured.',{status:503});
   if(!req.headers.get('content-type')?.startsWith('application/json'))return new Response('JSON required.',{status:415});
   const ip=req.headers.get('cf-connecting-ip')||'unknown';const bucket=Math.floor(Date.now()/(15*60*1000));
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip+':'+bucket+':'+expected));
