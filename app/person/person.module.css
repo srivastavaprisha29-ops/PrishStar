@@ -91,3 +91,81 @@
 .note { white-space: pre-wrap; }
 .remove { display: block; margin: 8px 0 0 auto; min-height: 28px; color: #e2b4d7; }
 .more, .end { margin-top: 14px; }
+
+.checkIn {
+  --check-in-accent: #a8dcff;
+  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--check-in-accent) 18%, transparent), transparent 75%), #160e19;
+  border: 1px solid color-mix(in srgb, var(--check-in-accent) 44%, #231625);
+  border-radius: 22px;
+  padding: clamp(16px, 4vw, 28px);
+  margin-bottom: 26px;
+}
+.checkIn[data-check-in="sleep"] { --check-in-accent: #d0bbff; }
+.checkIn[data-check-in="workout"] { --check-in-accent: #b4efbe; }
+.checkIn[data-check-in="mood"] { --check-in-accent: #ffb9e9; }
+.checkIn[data-check-in="focus"] { --check-in-accent: #f5e299; }
+.checkIn[data-check-in="screen"] { --check-in-accent: #ffca9e; }
+.metricPicker, .presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.metricPicker button, .presets button, .checkInFooter button {
+  border: 1px solid #825f7a;
+  border-radius: 999px;
+  padding: 8px 12px;
+  min-height: 44px;
+  background: #241729;
+}
+.metricPicker button[aria-pressed="true"] {
+  border-color: var(--check-in-accent);
+  color: var(--check-in-accent);
+}
+.prompt {
+  margin-top: 18px;
+  font-size: clamp(19px, 5vw, 26px);
+  font-weight: 700;
+}
+.presets button {
+  background: var(--check-in-accent);
+  border-color: transparent;
+  color: #201324;
+  font-size: 15px;
+  font-weight: 700;
+}
+.presets button:hover { background: #fff1fa; }
+.presets button:active { transform: scale(.96); }
+.checkInFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 8px;
+  margin-top: 8px;
+  color: #ead1e4;
+}
+
+.recap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+  background: #1b101d;
+  border: 1px solid #653d5c;
+  border-radius: 14px;
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+}
+.recap strong {
+  display: block;
+  font-size: clamp(22px, 6vw, 34px);
+}
+.recap button {
+  flex-shrink: 0;
+  min-height: 44px;
+  border: 1px solid #825f7a;
+  border-radius: 999px;
+  padding: 8px 12px;
+}
