@@ -26,7 +26,23 @@ const weeklyMetrics = {
   screen: { label: 'Screen time', unit: 'min' },
 };
 
+type QuickMetric = 'water' | 'sleep' | 'workout' | 'mood' | 'focus' | 'screen';
+
+const checkIns = {
+  water: { icon: '💧', prompt: 'How much did you drink?', options: [[250, '250 mL'], [500, '500 mL'], [750, '750 mL']] },
+  sleep: { icon: '🌙', prompt: 'How long did you sleep?', options: [[5, '5 h'], [6, '6 h'], [7, '7 h'], [8, '8 h'], [9, '9 h']] },
+  workout: { icon: '⚡', prompt: 'How long did you move?', options: [[10, '10 min'], [20, '20 min'], [30, '30 min'], [45, '45 min'], [60, '1 h']] },
+  mood: { icon: '✨', prompt: 'How are you feeling?', options: [[1, '😣 Rough'], [2, '🙁 Low'], [3, '😐 Okay'], [4, '🙂 Good'], [5, '😄 Great']] },
+  focus: { icon: '🎯', prompt: 'How long did you focus?', options: [[15, '15 min'], [25, '25 min'], [45, '45 min'], [60, '1 h']] },
+  screen: { icon: '📱', prompt: 'How long were you on your screen?', options: [[10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 h']] },
+} as const;
+
+const quickMetrics = Object.keys(checkIns) as QuickMetric[];
+
 export default function PersonPage() {
+  const [recapIndex, setRecapIndex] = useState(0);
+  const [quick, setQuick] = useState<QuickMetric>('water');
+  const [lastCheckIn, setLastCheckIn] = useState<{ id: string; text: string } | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [metric, setMetric] = useState<Metric>('sleep');
   const [filter, setFilter] = useState<Metric | ''>('');
@@ -107,13 +123,32 @@ export default function PersonPage() {
       }
       setNotice(success);
       await load(filter);
-      return true;
+      return response;
     } catch (exception) {
       setError((exception as Error).message);
-      return false;
+      return null;
     } finally {
       setSaving(false);
     }
+  }
+
+  async function checkIn(value: number, label: string) {
+    setLastCheckIn(null);
+    const response = await mutate({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ metric: quick, day: today(), value }),
+    }, '', '');
+    if (response) {
+      const item = await response.json() as Observation;
+      setLastCheckIn({ id: item.id, text: metrics[quick].label + ' logged · ' + label });
+    }
+  }
+
+  async function undoCheckIn() {
+    if (!lastCheckIn) return;
+    const response = await mutate({ method: 'DELETE' }, '?id=' + lastCheckIn.id, 'Check-in undone.');
+    if (response) setLastCheckIn(null);
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -138,6 +173,7 @@ export default function PersonPage() {
   }
 
   const spec = metrics[metric];
+  const recap = feed?.daily[recapIndex % (feed.daily.length || 1)];
 
   return (
     <main className={styles.shell}>
@@ -153,17 +189,42 @@ export default function PersonPage() {
           <button className={styles.action} onClick={() => void load(filter)}>Retry</button>
       ) : (
         <>
+          <section className={styles.checkIn} aria-labelledby="check-in-heading" data-check-in={quick}>
+            <h2 id="check-in-heading">Quick check-in</h2>
+            <div className={styles.metricPicker} role="group" aria-label="Check-in metric">
+              {quickMetrics.map((key) => (
+                <button key={key} type="button" aria-pressed={quick === key} disabled={saving} onClick={() => setQuick(key)}>
+                  <span aria-hidden="true">{checkIns[key].icon}</span> {metrics[key].label}
+                </button>
+              ))}
+            </div>
+            <p className={styles.prompt} id="check-in-prompt">{checkIns[quick].prompt}</p>
+            <div className={styles.presets} role="group" aria-labelledby="check-in-prompt">
+              {checkIns[quick].options.map(([value, label]) => (
+                <button key={value} type="button" disabled={saving} onClick={() => void checkIn(value, label)}>{label}</button>
+              ))}
+            </div>
+            <div className={styles.checkInFooter}>
+              <span role="status">{lastCheckIn ? lastCheckIn.text : saving ? 'Saving…' : 'Tap an answer to log it for today.'}</span>
+              {lastCheckIn && <button type="button" disabled={saving} onClick={() => void undoCheckIn()}>Undo</button>}
+            </div>
+          </section>
           <section className={styles.today} aria-labelledby="today-heading">
             <h2 id="today-heading">Today</h2>
-            {feed.daily.length ? <ul>
-              {feed.daily.map((item) => <li key={JSON.stringify([item.metric, item.label, item.unit])}>
-                <span>{item.metric === 'mood' ? 'Average mood' : item.label}</span>
-                <strong>{amount(item.value, item.unit)}</strong>
-              </li>)}
-            </ul> : <p>No metrics logged today.</p>}
+            {recap ? (
+              <div className={styles.recap}>
+                <div aria-live="polite">
+                  <span>{recap.metric === 'mood' ? 'Average mood' : recap.label}</span>
+                  <strong>{amount(recap.value, recap.unit)}</strong>
+                </div>
+                {feed.daily.length > 1 && <button type="button" onClick={() => setRecapIndex((index) => (index + 1) % feed.daily.length)}>
+                  Next stat →
+                </button>}
+              </div>
+            ) : <p>No check-ins yet today.</p>}
           </section>
-          <details className={styles.composer} open={feed.items.length === 0 && !filter || undefined}>
-            <summary>Log something</summary>
+          <details className={styles.composer}>
+            <summary>Custom amount, note, or past date</summary>
             <form onSubmit={save}>
               <div className={styles.fields}>
                 <label>Metric
