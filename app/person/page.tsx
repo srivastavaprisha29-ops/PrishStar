@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { metrics, metricNames, type Metric, type Observation, type PersonFeed } from '../../lib/person';
+import { metrics, metricNames, ratingMetrics, type Metric, type Observation, type PersonFeed } from '../../lib/person';
 import styles from './person.module.css';
 
 function today() {
@@ -16,31 +16,77 @@ function dayLabel(day: string) {
 }
 
 function amount(value: number, unit: string) {
+  if (unit === 'mL' && value >= 1000) return (value / 1000).toLocaleString('en-IN', { maximumFractionDigits: 3 }) + ' L';
   return value.toLocaleString('en-IN', { maximumFractionDigits: 3 }) + ' ' + unit;
 }
 
-const weeklyMetrics = {
-  sleep: { label: 'Average sleep', unit: 'h' },
-  workout: { label: 'Time spent working out', unit: 'min' },
-  focus: { label: 'Focus time', unit: 'min' },
-  screen: { label: 'Screen time', unit: 'min' },
-};
-
-type QuickMetric = 'water' | 'sleep' | 'workout' | 'mood' | 'focus' | 'screen';
+const minutes = (...values: number[]) => values.map((value) => [value, value + ' min'] as const);
+const hours = (...values: number[]) => values.map((value) => [value, value + ' h'] as const);
+const rating = (...labels: string[]) => labels.map((label, index) => [index + 1, label] as const);
 
 const checkIns = {
-  water: { icon: '💧', prompt: 'How much did you drink?', options: [[250, '250 mL'], [500, '500 mL'], [750, '750 mL']] },
-  sleep: { icon: '🌙', prompt: 'How long did you sleep?', options: [[5, '5 h'], [6, '6 h'], [7, '7 h'], [8, '8 h'], [9, '9 h']] },
-  workout: { icon: '⚡', prompt: 'How long did you move?', options: [[10, '10 min'], [20, '20 min'], [30, '30 min'], [45, '45 min'], [60, '1 h']] },
-  mood: { icon: '✨', prompt: 'How are you feeling?', options: [[1, '😣 Rough'], [2, '🙁 Low'], [3, '😐 Okay'], [4, '🙂 Good'], [5, '😄 Great']] },
-  focus: { icon: '🎯', prompt: 'How long did you focus?', options: [[15, '15 min'], [25, '25 min'], [45, '45 min'], [60, '1 h']] },
-  screen: { icon: '📱', prompt: 'How long were you on your screen?', options: [[10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 h']] },
+  water: { icon: '💧', prompt: 'How much did you drink?', options: [[150, '150 mL'], [250, '250 mL'], [330, '330 mL'], [500, '500 mL'], [750, '750 mL'], [1000, '1 L'], [1500, '1.5 L']] },
+  sleep: { icon: '🌙', prompt: 'How long did you sleep?', options: hours(4, 5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 10) },
+  sleep_quality: { icon: '🛌', prompt: 'How restful was your sleep?', options: rating('Restless', 'Poor', 'Okay', 'Good', 'Deep') },
+  caffeine: { icon: '☕', prompt: 'How many caffeinated drinks?', options: [[0.5, '½ cup'], [1, '1 cup'], [2, '2 cups'], [3, '3 cups']] },
+  workout: { icon: '⚡', prompt: 'How long did you work out?', options: minutes(5, 10, 15, 20, 30, 45, 60, 90) },
+  steps: { icon: '👟', prompt: 'How many steps are you logging?', options: [[500, '500'], [1000, '1,000'], [2500, '2,500'], [5000, '5,000'], [7500, '7,500'], [10000, '10,000']] },
+  walking: { icon: '🚶', prompt: 'How long did you walk?', options: minutes(5, 10, 20, 30, 45, 60) },
+  stretching: { icon: '🤸', prompt: 'How long did you stretch?', options: minutes(2, 5, 10, 15, 20, 30) },
+  mood: { icon: '✨', prompt: 'How are you feeling?', options: rating('😣 Rough', '🙁 Low', '😐 Okay', '🙂 Good', '😄 Great') },
+  energy: { icon: '🔋', prompt: 'How much energy do you have?', options: rating('Drained', 'Low', 'Steady', 'Energized', 'Full') },
+  stress: { icon: '🌊', prompt: 'How stressed do you feel?', options: rating('Calm', 'A little', 'Moderate', 'High', 'Overwhelmed') },
+  meditation: { icon: '🪷', prompt: 'How long did you practice mindfulness?', options: minutes(2, 5, 10, 15, 20, 30) },
+  focus: { icon: '🎯', prompt: 'How long did you focus?', options: minutes(10, 15, 25, 45, 60, 90, 120) },
+  screen: { icon: '📱', prompt: 'How much screen time are you logging?', options: minutes(15, 30, 45, 60, 90, 120, 180) },
+  scrolling: { icon: '🌀', prompt: 'How long did you doomscroll?', options: minutes(0, 5, 10, 20, 30, 45, 60, 90) },
+  reading: { icon: '📚', prompt: 'How long did you read?', options: minutes(5, 10, 15, 20, 30, 45, 60) },
+  outdoors: { icon: '🌿', prompt: 'How long were you outside?', options: minutes(5, 10, 20, 30, 45, 60, 90) },
+  social: { icon: '💬', prompt: 'How long did you spend catching up?', options: minutes(5, 15, 30, 45, 60, 90, 120) },
 } as const;
 
-const quickMetrics = Object.keys(checkIns) as QuickMetric[];
+type QuickMetric = keyof typeof checkIns;
+
+const categories = {
+  'Body': ['water', 'sleep', 'sleep_quality', 'caffeine'],
+  'Move': ['workout', 'steps', 'walking', 'stretching'],
+  'Mind': ['mood', 'energy', 'stress', 'meditation'],
+  'Time': ['focus', 'screen', 'scrolling', 'reading', 'outdoors', 'social'],
+} as const satisfies Record<string, readonly QuickMetric[]>;
+
+type Category = keyof typeof categories;
+const categoryNames = Object.keys(categories) as Category[];
+
+function AmountSlider({ metric, disabled, onSave }: {
+  metric: QuickMetric;
+  disabled: boolean;
+  onSave: (value: number, label: string) => void;
+}) {
+  const options = checkIns[metric].options;
+  const spec = metrics[metric];
+  const [value, setValue] = useState<number>(options[0][0]);
+  const limits: Partial<Record<QuickMetric, number>> = { water: 3000, sleep: 24, steps: 30000, caffeine: 10 };
+  const max = limits[metric] ?? 240;
+  const step = metric === 'water' ? 10 : metric === 'steps' ? 100 : metric === 'sleep' ? 0.5 : spec.step;
+
+  return (
+    <details className={styles.slider}>
+      <summary>Choose an amount</summary>
+      <label>
+        <span>{spec.label}</span>
+        <output>{amount(value, spec.unit)}</output>
+        <input type="range" value={value} max={max} step={step} disabled={disabled}
+          aria-valuetext={amount(value, spec.unit)} onChange={(event) => setValue(Number(event.target.value))} />
+      </label>
+      <button type="button" className={styles.action} disabled={disabled}
+        onClick={() => onSave(value, amount(value, spec.unit))}>Log this amount</button>
+    </details>
+  );
+}
 
 export default function PersonPage() {
   const [recapIndex, setRecapIndex] = useState(0);
+  const [category, setCategory] = useState<Category>('Body');
   const [quick, setQuick] = useState<QuickMetric>('water');
   const [lastCheckIn, setLastCheckIn] = useState<{ id: string; text: string } | null>(null);
   const [day, setDay] = useState<string | null>(null);
@@ -191,8 +237,16 @@ export default function PersonPage() {
         <>
           <section className={styles.checkIn} aria-labelledby="check-in-heading" data-check-in={quick}>
             <h2 id="check-in-heading">Quick check-in</h2>
+            <div className={styles.categoryPicker} role="group" aria-label="Check-in category">
+              {categoryNames.map((name) => (
+                <button key={name} type="button" aria-pressed={name === category} disabled={saving} onClick={() => {
+                  setCategory(name);
+                  setQuick(categories[name][0]);
+                }}>{name}</button>
+              ))}
+            </div>
             <div className={styles.metricPicker} role="group" aria-label="Check-in metric">
-              {quickMetrics.map((key) => (
+              {categories[category].map((key) => (
                 <button key={key} type="button" aria-pressed={quick === key} disabled={saving} onClick={() => setQuick(key)}>
                   <span aria-hidden="true">{checkIns[key].icon}</span> {metrics[key].label}
                 </button>
@@ -204,6 +258,8 @@ export default function PersonPage() {
                 <button key={value} type="button" disabled={saving} onClick={() => void checkIn(value, label)}>{label}</button>
               ))}
             </div>
+            {!ratingMetrics.includes(quick) && <AmountSlider key={quick} metric={quick} disabled={saving}
+              onSave={(value, label) => void checkIn(value, label)} />}
             <div className={styles.checkInFooter}>
               <span role="status">{lastCheckIn ? lastCheckIn.text : saving ? 'Saving…' : 'Tap an answer to log it for today.'}</span>
               {lastCheckIn && <button type="button" disabled={saving} onClick={() => void undoCheckIn()}>Undo</button>}
@@ -214,12 +270,16 @@ export default function PersonPage() {
             {recap ? (
               <div className={styles.recap}>
                 <div aria-live="polite">
-                  <span>{recap.metric === 'mood' ? 'Average mood' : recap.label}</span>
+                  <span>{ratingMetrics.includes(recap.metric) ? recap.label + ' · average' : recap.label}</span>
                   <strong>{amount(recap.value, recap.unit)}</strong>
                 </div>
-                {feed.daily.length > 1 && <button type="button" onClick={() => setRecapIndex((index) => (index + 1) % feed.daily.length)}>
+                {feed.daily.length > 1 && <div className={styles.recapControls}>
+                  <span aria-label="Stat position">{recapIndex % feed.daily.length + 1} / {feed.daily.length}</span>
+                  <button type="button" aria-label="Previous stat" onClick={() => setRecapIndex((index) => (index + feed.daily.length - 1) % feed.daily.length)}>←</button>
+                  <button type="button" onClick={() => setRecapIndex((index) => (index + 1) % feed.daily.length)}>
                   Next stat →
-                </button>}
+                  </button>
+                </div>}
               </div>
             ) : <p>No check-ins yet today.</p>}
           </section>
@@ -239,7 +299,7 @@ export default function PersonPage() {
                 <label>Unit<input name="unit" maxLength={24} placeholder="e.g. pages" required /></label>
               </div>}
               {metric !== 'note' && <label key={metric}>{metric === 'custom' ? 'Value' : spec.label + ' (' + spec.unit + ')'}
-                <input name="value" type="number" min={metric === 'mood' ? 1 : 0} max={spec.max} step={spec.step} required />
+                <input name="value" type="number" min={ratingMetrics.includes(metric) ? 1 : 0} max={spec.max} step={spec.step} required />
               </label>}
               <label>{metric === 'note' ? 'Note' : 'Note (optional)'}
                 <textarea name="note" rows={2} maxLength={600} required={metric === 'note'} />
@@ -249,11 +309,12 @@ export default function PersonPage() {
           </details>
           {feed.week.length > 0 && <section className={styles.today} aria-labelledby="week-heading">
             <h2 id="week-heading">Last 7 days</h2>
-            <ul>
+            <ul className={styles.weekStrip}>
               {feed.week.map((item) => {
-                const { label, unit } = weeklyMetrics[item.metric as keyof typeof weeklyMetrics];
+                const key = item.metric as Metric;
+                const { label, unit } = metrics[key];
                 return <li key={item.metric}>
-                  <span>{label}</span>
+                  <span>{key === 'sleep' || ratingMetrics.includes(key) ? label + ' · average' : label}</span>
                   <strong>{amount(item.value, unit)}</strong>
                   <small>{item.days} {item.days === 1 ? 'day' : 'days'} logged</small>
                 </li>;

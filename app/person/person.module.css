@@ -169,3 +169,68 @@
   border-radius: 999px;
   padding: 8px 12px;
 }
+
+.heading {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(20px, 5vw, 38px);
+  background: linear-gradient(90deg, #160d24ed 0%, #160d2460 66%, #160d2420), #2b1938 url('/prishstar-twilight.webp') center / cover;
+  border: 1px solid #694768;
+  border-radius: 26px;
+}
+.heading h1 { color: #fff2fd; text-shadow: 0 2px 18px #170c25; }
+.categoryPicker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+  padding: 4px;
+  border: 1px solid #664763;
+  border-radius: 14px;
+  background: #160e19;
+}
+.categoryPicker button {
+  min-height: 44px;
+  border-radius: 10px;
+  color: #dbc5d9;
+  font-weight: 700;
+}
+.categoryPicker button[aria-pressed="true"] {
+  background: #f0c2e9;
+  color: #261327;
+}
+.metricPicker button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--check-in-accent) 18%, #241729);
+}
+.recapControls { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.recapControls span { color: #e2b9d8; font-variant-numeric: tabular-nums; }
+
+.slider { margin-top: 14px; }
+.slider summary { cursor: pointer; color: var(--check-in-accent); }
+.slider label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 12px 0 8px;
+}
+.slider output { font-weight: 700; }
+.slider input {
+  grid-column: 1 / -1;
+  height: 36px;
+  padding: 0;
+  accent-color: var(--check-in-accent);
+}
+.slider .action { background: var(--check-in-accent); }
+.today .weekStrip {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(142px, 1fr);
+  grid-template-columns: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-color: #825f7a #160e19;
+  padding-bottom: 8px;
+}
+.weekStrip li { scroll-snap-align: start; }

@@ -2,7 +2,7 @@ import { and, desc, eq, gte, inArray, isNotNull, lte, sql } from 'drizzle-orm';
 import { getDb } from '../../../db';
 import { observations } from '../../../db/schema';
 import { isOwner, rejectWrite } from '../../../lib/access';
-import { cursorSchema, daySchema, idSchema, metricSchema, observationInput } from '../../../lib/person';
+import { cursorSchema, daySchema, idSchema, metricNames, metricSchema, observationInput, ratingMetrics } from '../../../lib/person';
 
 const headers = { 'Cache-Control': 'private, no-store' };
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
       metric: observations.metric,
       label: observations.label,
       unit: observations.unit,
-      value: sql<number>`case when ${observations.metric} = 'mood'
+      value: sql<number>`case when ${inArray(observations.metric, ratingMetrics)}
         then round(avg(${observations.value}), 2)
         else round(sum(${observations.value}), 2) end`,
     }).from(observations)
@@ -53,12 +53,14 @@ export async function GET(request: Request) {
     startDay && summaryDay ? db.select({
       metric: observations.metric,
       days: sql<number>`count(distinct ${observations.day})`,
-      value: sql<number>`case when ${observations.metric} = 'sleep'
+      value: sql<number>`case when ${inArray(observations.metric, ratingMetrics)}
+        then round(avg(${observations.value}), 2)
+        when ${observations.metric} = 'sleep'
         then round(sum(${observations.value}) / count(distinct ${observations.day}), 2)
         else round(sum(${observations.value}), 2) end`,
     }).from(observations)
       .where(and(gte(observations.day, startDay), lte(observations.day, summaryDay),
-        inArray(observations.metric, ['sleep', 'workout', 'focus', 'screen'])))
+        inArray(observations.metric, metricNames.filter((metric) => metric !== 'custom' && metric !== 'note'))))
       .groupBy(observations.metric).orderBy(observations.metric) : [],
   ]);
   const items = rows.slice(0, pageSize);
