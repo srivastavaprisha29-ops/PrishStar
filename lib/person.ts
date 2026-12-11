@@ -7,11 +7,24 @@ export const metrics = {
   screen: { label: 'Screen time', unit: 'min', step: 1, max: 1440 },
   focus: { label: 'Focus', unit: 'min', step: 1, max: 1440 },
   mood: { label: 'Mood', unit: '/ 5', step: 1, max: 5 },
+  steps: { label: 'Steps', unit: 'steps', step: 1, max: 100000 },
+  walking: { label: 'Walking', unit: 'min', step: 1, max: 1440 },
+  stretching: { label: 'Stretching', unit: 'min', step: 1, max: 1440 },
+  meditation: { label: 'Mindfulness', unit: 'min', step: 1, max: 1440 },
+  energy: { label: 'Energy', unit: '/ 5', step: 1, max: 5 },
+  stress: { label: 'Stress', unit: '/ 5', step: 1, max: 5 },
+  sleep_quality: { label: 'Sleep quality', unit: '/ 5', step: 1, max: 5 },
+  outdoors: { label: 'Time outside', unit: 'min', step: 1, max: 1440 },
+  reading: { label: 'Reading', unit: 'min', step: 1, max: 1440 },
+  scrolling: { label: 'Doomscrolling', unit: 'min', step: 1, max: 1440 },
+  social: { label: 'Social time', unit: 'min', step: 1, max: 1440 },
+  caffeine: { label: 'Caffeinated drinks', unit: 'cups', step: 0.5, max: 30 },
   custom: { label: 'Custom metric', unit: '', step: 'any', max: 1000000000 },
   note: { label: 'Note', unit: '', step: 'any', max: 0 },
 } as const;
 
 export type Metric = keyof typeof metrics;
+export const ratingMetrics: readonly Metric[] = ['mood', 'energy', 'stress', 'sleep_quality'];
 export const metricNames = Object.keys(metrics) as [Metric, ...Metric[]];
 export const metricSchema = z.enum(metricNames);
 export const idSchema = z.string().uuid();
@@ -34,7 +47,7 @@ export const observationInput = z.object({
     if (!note || value !== null) ctx.addIssue({ code: 'custom', message: 'Enter a note without a numeric value.' });
     return;
   }
-  if (value === null || value < (metric === 'mood' ? 1 : 0) || value > metrics[metric].max ||
+  if (value === null || value < (ratingMetrics.includes(metric) ? 1 : 0) || value > metrics[metric].max ||
       (metrics[metric].step === 1 && !Number.isInteger(value))) {
     ctx.addIssue({ code: 'custom', message: 'Enter a valid value for this metric.' });
   }

@@ -56,7 +56,7 @@ The original hosting integration uses managed identity and `PRISHSTAR_OWNER_EMAI
 
 Open **My life feed** from the archive navigation. The owner can log sleep, water,
 workouts, screen time, focus, mood, notes, and custom metrics. Logs use the selected
-calendar date. Daily mood is averaged, and other numeric metrics are totaled by
+calendar date. Mood, energy, stress, and sleep-quality ratings are averaged. Other daily numeric metrics are totaled by
 metric, name, and unit. Weekly sleep is averaged across the days with sleep logs.
 History loads older cards as you scroll and can be filtered by metric.
 
@@ -73,8 +73,10 @@ the separate entries table.
 
 Example body: `{"metric":"water","day":"2026-12-11","value":350,"note":"With lunch"}`.
 
-Built-in metric IDs are `sleep` (hours), `water` (millilitres), `workout`,
-`screen` and `focus` (minutes), and `mood` (1–5). A `custom` observation requires
+Built-in IDs include `sleep` (hours), `water` (millilitres), `steps` (count),
+`caffeine` (cups), and `mood`, `energy`, `stress`, and `sleep_quality` (1–5).
+`workout`, `walking`, `stretching`, `meditation`, `focus`, `screen`,
+`scrolling`, `reading`, `outdoors`, and `social` use minutes. A `custom` observation requires
 `label` and `unit`. A `note` requires text in `note` and omits `value`.
 
 ## Development
