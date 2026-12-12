@@ -3,14 +3,18 @@ export const dashboard = String.raw`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ebe8de">
-<title>Prisha’s Daily</title>
+<meta name="theme-color" content="#0e0915">
+<title>Star Planner · PrishStar</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Lobster+Two:ital,wght@1,700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap');
 :root{
-  color-scheme:light;font-family:system-ui,sans-serif;background:#ebe8de;color:#282c22;
-  --ink:#282c22;--muted:#5e6255;--paper:#fbf9f2;--line:#d7d2c4;
-  --olive:#3d4b36;--green:#526448;--rose:#874a58;
-  --activity-0:#e9e5d9;--activity-1:#dfbec0;--activity-2:#b97883;--activity-3:#8b495c;--activity-4:#552b3d;
+  color-scheme:dark;font-family:'DM Sans',system-ui,sans-serif;background:#0e0915;color:#fff0fb;
+  --ink:#fff0fb;--muted:#d7bad3;--paper:#211326;--line:#57314f;
+  --accent:#ffabdf;--rose:#ffc3e6;
+  --activity-0:#3a2342;--activity-1:#703765;--activity-2:#ac508a;--activity-3:#ed84bd;--activity-4:#ffc0e4;
+  --stars:radial-gradient(circle at 17px 23px,#fff8fc 0 .7px,transparent 1.35px) 0 0/107px 91px,
+    radial-gradient(circle at 35px 6px,#ffb6e5ab 0 .9px,transparent 1.6px) 0 0/163px 137px,
+    radial-gradient(circle at 2px 10px,#dfaafa80 0 .6px,transparent 1.2px) 0 0/69px 81px;
 }
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;display:grid;place-items:start center;padding:clamp(12px,4vw,42px)}
@@ -19,24 +23,23 @@ header{
   display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
   min-height:clamp(150px,25vw,238px);padding:clamp(20px,4vw,48px);margin-bottom:0;
   border:1px solid var(--line);border-radius:12px 12px 0 0;
-  background:#f7f1e0 linear-gradient(90deg,#f7f1e0 2%,#f7f1e0 36%,#f7f1e0dd 51%,#f7f1e022 80%);
-  background-image:linear-gradient(90deg,#f7f1e0 2%,#f7f1e0 36%,#f7f1e0dd 51%,#f7f1e022 80%),url("/daily-neighborhood.jpg");
-  background-size:100% 100%,auto 155%;background-position:center,right 40%;background-repeat:no-repeat;
+  position:relative;isolation:isolate;overflow:hidden;border-radius:26px 26px 0 0;
+  background:linear-gradient(100deg,#1d0928ef,#481e485e 65%,#15092280),url('/prishstar-twilight.webp') center 49% / cover,#321637;
 }
 h1,h2{font-family:Georgia,serif;color:var(--ink);font-weight:500;margin:0}
 h1{font-size:clamp(2.15rem,6.3vw,5.2rem);letter-spacing:-.065em;line-height:.95;margin-bottom:12px}
 h2{font-size:clamp(1.22rem,2.4vw,1.65rem);letter-spacing:-.035em}
 p{margin:0;color:var(--muted)}
 #today{font-size:.9rem}
-.flip{display:flex;align-items:baseline;flex:none;gap:4px;padding:8px 11px;border-radius:5px;background:#f8f2e4eF;color:#384333;font-variant-numeric:tabular-nums}
+.flip{display:flex;align-items:baseline;flex:none;gap:4px;padding:8px 11px;border-radius:5px;background:#160c21bd;color:#fff1f9;font-variant-numeric:tabular-nums}
 .flip b{font:500 clamp(.95rem,2vw,1.3rem)/1 Georgia,serif}
 .flip #hour::after{content:":";margin-left:3px}
 .flip small{font-size:.67rem;text-transform:uppercase}
-nav{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:8px 12px;margin-bottom:20px;background:var(--olive);border-radius:0 0 10px 10px}
-nav button{border:1px solid transparent;border-radius:5px;padding:7px 10px;background:transparent;color:#fcf8ed;font:inherit;font-size:.82rem;cursor:pointer}
-nav button:hover{border-color:#a4ac95}
-nav button:focus-visible{outline-color:#fcf8ed}
-nav button[aria-current]{background:#f8f3e5;color:var(--olive)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:8px 12px;margin-bottom:20px;background:#28162f;border-radius:0 0 10px 10px}
+nav button{border:1px solid transparent;border-radius:5px;padding:7px 10px;background:transparent;color:#ffe1f6;font:inherit;font-size:.82rem;cursor:pointer}
+nav button:hover{border-color:#ef91c5}
+nav button:focus-visible{outline-color:#ffe1f6}
+nav button[aria-current]{background:#ffc0e5;color:#331328}
 .dashboard{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
 section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(15px,2.7vw,27px);min-width:0;box-shadow:0 2px 5px #30261609}
 .heading,.footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -47,44 +50,44 @@ section{background:var(--paper);border:1px solid var(--line);border-radius:10px;
 #weekdays{margin:15px 0 6px;color:var(--muted);font-size:.72rem}
 #tiles{grid-template-rows:repeat(7,1fr);grid-auto-flow:column}
 .cell{aspect-ratio:1;border:1px solid transparent;border-radius:3px;padding:0;min-width:0;font-size:clamp(.6rem,1.5vw,.9rem);font-weight:750;cursor:pointer}
-.cell,.swatch{background:var(--activity-0);color:#332821}
+.cell,.swatch{background:var(--activity-0);color:#fff1ff}
 .cell[data-count="1"],.swatch[data-count="1"]{background:var(--activity-1)}
 .cell[data-count="2"],.swatch[data-count="2"]{background:var(--activity-2)}
-.cell[data-count="3"],.swatch[data-count="3"]{background:var(--activity-3);color:#fffaf5}
-.cell[data-count="4"],.swatch[data-count="4"]{background:var(--activity-4);color:#fffaf5}
-.cell[aria-current="date"]{border-color:var(--olive)}
-.cell[aria-pressed="true"]{outline:2px solid var(--olive);outline-offset:1px}
+.cell[data-count="3"],.swatch[data-count="3"]{background:var(--activity-3);color:#290e28}
+.cell[data-count="4"],.swatch[data-count="4"]{background:var(--activity-4);color:#290e28}
+.cell[aria-current="date"]{border-color:var(--accent)}
+.cell[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
 .cell:disabled{background:transparent;cursor:default}
 .footer{margin-top:14px;color:var(--muted)}
 .legend{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .swatch{width:10px;height:10px;border-radius:2px}
 #rows{display:grid;gap:8px;margin:16px 0 14px}
 .task{display:grid;grid-template-columns:1.2rem 1.25rem minmax(0,1fr);gap:9px;align-items:center;padding:11px 9px;border-bottom:1px solid var(--line);color:var(--muted)}
-.task input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--olive);cursor:pointer}
+.task input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
 .task input[type=text]{width:100%;font:inherit;color:var(--ink);background:transparent;border:0;padding:2px}
 .task input[type=text]::placeholder{color:var(--muted)}
 .task:has(input:checked) input[type=text]{text-decoration:line-through;color:var(--muted)}
-button.link{font:inherit;color:var(--olive);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+button.link{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #storage{font-size:.85rem;margin-top:14px}
 .toolbox{margin-top:18px}
 .toolbox label{display:block;margin:10px 0}
-.toolbox input:not([type=checkbox]),.toolbox textarea,.diet-field select{border:1px solid var(--line);border-radius:5px;background:#fffdf7;color:inherit;font:inherit;padding:8px;max-width:100%}
+.toolbox input:not([type=checkbox]),.toolbox textarea,.diet-field select{border:1px solid var(--line);border-radius:5px;background:#150d1e;color:inherit;font:inherit;padding:8px;max-width:100%}
 .toolbox textarea{display:block;width:100%;margin-top:10px;min-height:100px}
 .toolbox form{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.toolbox button{border:1px solid var(--line);border-radius:5px;background:#f0eee2;color:var(--ink);padding:6px 10px;cursor:pointer}
-.toolbox button[type=submit]{background:var(--olive);color:#fffaf1}
+.toolbox button{border:1px solid var(--line);border-radius:5px;background:#3d2445;color:var(--ink);padding:6px 10px;cursor:pointer}
+.toolbox button[type=submit]{background:var(--accent);color:#290e28}
 .toolbox button:disabled{opacity:.65;cursor:default}
 .toolbox ul{padding-left:20px}
 .toolbox li{margin:.55em 0;overflow-wrap:anywhere}
 .toolbox li button{margin-left:8px}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0;text-align:center}
 .month button{min-width:0;padding:6px 0}
-.month button[aria-pressed=true]{background:var(--olive);color:white}
+.month button[aria-pressed=true]{background:var(--accent);color:#290e28}
 .month small{display:block}
 #extras .heading{flex-wrap:wrap}
-#extras progress{width:min(280px,100%);accent-color:var(--olive)}
+#extras progress{width:min(280px,100%);accent-color:var(--accent)}
 #extras audio{width:min(360px,100%);display:block;margin-top:12px}
 @media(max-width:640px){
   .dashboard{grid-template-columns:1fr}
@@ -96,25 +99,25 @@ button.link{font:inherit;color:var(--olive);background:none;border:0;padding:0;c
 /* Illustrated Habit Trail */
 #habit-trail{scroll-margin-top:16px}
 .habit-intro{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
-.habit-intro output{color:var(--olive);font-weight:700}
+.habit-intro output{color:var(--accent);font-weight:700}
 .habit-board{
   position:relative;isolation:isolate;overflow:hidden;
-  min-height:480px;border:1px solid #c7bca5;border-radius:16px;
-  background:#eee3c9 url("/daily-neighborhood.jpg") center / cover no-repeat;
+  min-height:480px;border:1px solid #77456a;border-radius:16px;
+  background:var(--stars),linear-gradient(#210e33aa,#391935bc),url('/prishstar-twilight.webp') center / cover,#21132f;
 }
 .habit-path{position:absolute;inset:0;list-style:none;margin:0!important;padding:0!important;pointer-events:none}
 .habit-path .habit-step{position:static;margin:0}
 button.habit-tile{
   position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;
   border:0;border-radius:0;pointer-events:auto;
-  background-color:#f8eed6;color:#42392c;clip-path:var(--road-shape);
-  background-image:radial-gradient(#9d654a25 .65px,transparent .8px);
+  background-color:#512954;color:#fff0fb;clip-path:var(--road-shape);
+  background-image:radial-gradient(#f7addb19 .65px,transparent .8px);
   background-size:4px 4px;
   transition:background-color .18s ease;
 }
-button.habit-tile[aria-pressed=true]{background-color:#d59a9e}
-button.habit-tile:hover:not(:disabled),button.habit-tile:focus-visible{background-color:#eee1c9}
-button.habit-tile[aria-pressed=true]:hover,button.habit-tile[aria-pressed=true]:focus-visible{background-color:#cb878e}
+button.habit-tile[aria-pressed=true]{background-color:#ffabd6;color:#300e2b}
+button.habit-tile:hover:not(:disabled),button.habit-tile:focus-visible{background-color:#784375}
+button.habit-tile[aria-pressed=true]:hover,button.habit-tile[aria-pressed=true]:focus-visible{background-color:#ffd4ee;color:#300e2b}
 button.habit-tile:disabled{opacity:1;cursor:default}
 .habit-caption{
   position:absolute;left:var(--label-x);top:var(--label-y);width:var(--label-width);
@@ -124,16 +127,16 @@ button.habit-tile:disabled{opacity:1;cursor:default}
 .habit-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .habit-check{display:inline-block;margin-top:2px;font:700 .75rem/1 system-ui}
 .habit-check:empty{display:none}
-.habit-sign{position:absolute;z-index:1;transform:translate(-50%,-50%);pointer-events:none;padding:3px 10px;border-radius:20px;background:var(--olive);color:#fff4e8;font:700 .8rem Georgia,serif}
+.habit-sign{position:absolute;z-index:1;transform:translate(-50%,-50%);pointer-events:none;padding:3px 10px;border-radius:20px;background:var(--accent);color:#321028;font:700 .8rem Georgia,serif}
 .habit-feedback{min-height:1.3em;margin-top:7px;font-size:.85rem}
 @media(prefers-reduced-motion:reduce){button.habit-tile{transition:none}}
 
 .diet-form{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));align-items:end}
 .diet-field{margin:0!important;font-size:.85rem;font-weight:650}
 .diet-field input,.diet-field select{display:block;width:100%;margin-top:4px}
-.diet-field select{border:1px solid var(--line);border-radius:7px;background:#fffdf7;color:inherit;font:inherit;padding:7px}
+.diet-field select{border:1px solid var(--line);border-radius:7px;background:#150d1e;color:inherit;font:inherit;padding:7px}
 .diet-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
-.diet-summary strong{color:var(--olive)}
+.diet-summary strong{color:var(--accent)}
 .diet-log{list-style:none;padding:0!important}
 .diet-log li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:7px 0}
 .diet-log li span{min-width:0}
@@ -142,30 +145,69 @@ button.habit-tile:disabled{opacity:1;cursor:default}
 
 .day-controls{display:flex;align-items:center;gap:5px;flex:none}
 .day-controls p{min-width:5ch;text-align:center}
-.day-controls button{width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--olive);font:1.35rem/1 Georgia,serif;cursor:pointer}
+.day-controls button{width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--accent);font:1.35rem/1 Georgia,serif;cursor:pointer}
 .day-controls button:disabled{opacity:.4;cursor:default}
-.day-controls button:hover:not(:disabled){background:#e9e7d9}
+.day-controls button:hover:not(:disabled){background:#552244}
 .trail-progress{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .trail-progress progress{width:clamp(90px,16vw,150px);height:8px;accent-color:var(--rose)}
-#habit-trail{--rose:#874a58}
+
 @media(max-width:390px){#tasks .heading{flex-wrap:wrap;gap:7px}}
 .transfer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;font-size:14px}
 .transfer a{color:var(--rose);font-weight:700;min-height:44px;display:flex;align-items:center}
 .transfer span{flex:1 1 120px;color:var(--muted)}
 .transfer button{min-height:44px;background:var(--paper);border:1px solid var(--line);padding:8px 12px;border-radius:12px}
+
+body{background:var(--stars),radial-gradient(ellipse at 20% 10%,#48183c99,transparent 55%),#0e0915}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--stars)}
+header::after{content:"✦";position:absolute;left:66%;top:21%;font-size:24px;color:#fff4fd;
+  text-shadow:0 0 13px #ff92de,64px 82px #ffcaed,-90px 26px #ffcaed,138px -28px #ffefef;
+  z-index:-1;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  header::after{animation:glimmer 4s ease-in-out infinite alternate}
+  @keyframes glimmer{from{opacity:.38}to{opacity:1;filter:drop-shadow(0 0 7px #ff9bd8)}}
+}
+.brand{display:block;font-size:11px;font-weight:700;letter-spacing:.25em;color:var(--rose);margin-bottom:12px}
+h1{font:italic 700 clamp(2.6rem,6.4vw,5.6rem)/1.05 'Lobster Two',Georgia,serif;letter-spacing:-.035em;color:#ffe0f3;text-shadow:0 2px 14px #290d27}
+h2{font-family:'Playfair Display',Georgia,serif;font-weight:600;color:#ffd3ec}
+.flip{border:1px solid #ffffff42;border-radius:15px;box-shadow:0 0 32px #ff86c92b}
+nav{border:1px solid var(--line);border-radius:0 0 24px 24px;padding:10px;gap:4px}
+nav button,.transfer button{border-radius:24px;min-height:42px;cursor:pointer}
+nav button[aria-current]{box-shadow:0 0 15px #ff91c832}
+section{border-radius:22px;background:linear-gradient(140deg,#311933,#1b1024 80%)}
+.transfer button:hover,.toolbox button:not([type=submit]):not([aria-pressed=true]):hover{background:#54304e}
+.transfer a{text-decoration:none}
+.task input[type=checkbox]{width:19px;height:19px}
+.task input[type=text]{min-width:0;font-size:16px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #ffb8e5;outline-offset:2px}
+.habit-sign{box-shadow:0 0 20px #ff91c982}
+.cell[data-count="4"]{box-shadow:0 0 10px #ff95dc45}
+#today{color:#ffe4f7}
+@media(max-width:640px){
+  main{min-width:0}
+  .transfer{display:grid;grid-template-columns:auto 1fr;font-size:13px}
+  .transfer span{text-align:right}
+  .transfer button{min-height:44px;padding:8px 10px}
+  header{display:block;position:relative;min-height:194px;padding:28px 16px 20px}
+  .flip{position:absolute;top:12px;right:12px;padding:6px 8px}
+  .flip b{font-size:1.05rem}
+  .brand{margin-bottom:32px}
+  nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#844475 #28162f}
+  nav button{white-space:nowrap;padding:9px 13px}
+  .toolbox input,.toolbox textarea,.toolbox select{font-size:16px!important}
+}
 </style>
 </head>
 <body>
 <main>
 <div class="transfer">
-<a href="/person">← PrishStar</a>
+<a href="/person">← My life feed</a>
 <span id="sync" role="status">Saved privately</span>
 <button type="button" id="retry" hidden>Retry save</button>
 <button type="button" id="download">Export ↓</button>
-<button type="button" id="upload">Import Daily ↑</button>
+<button type="button" id="upload">Import Daily backup ↑</button>
 <input id="backup" type="file" accept=".json,application/json" hidden>
 </div>
-<header><div><h1>Prisha’s Daily</h1><p id="today"></p></div><time id="clock" class="flip"><b id="hour"></b><b id="minute"></b><small id="period"></small></time></header>
+<header><div><small class="brand">✦ PRISHSTAR</small><h1>Star Planner</h1><p id="today"></p></div><time id="clock" class="flip"><b id="hour"></b><b id="minute"></b><small id="period"></small></time></header>
 <nav aria-label="Dashboard tools" id="nav">
 <button type="button" aria-current="page">Today</button><button type="button" >Schedule</button><button type="button" >Notes</button><button type="button" >Goals</button><button type="button" >Habits</button><button type="button" >Checklist</button><button type="button" >Music</button><button type="button" >Closet</button><button type="button" >Finance</button><button type="button" >School</button><button type="button" >Fitness</button><button type="button">Diet</button><button type="button" >Weather</button>
 </nav>

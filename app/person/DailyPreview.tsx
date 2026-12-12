@@ -25,7 +25,7 @@ export default function DailyPreview({day}:{day:string}) {
   const next=current?.tasks.find(t=>!t.done);
   return (
     <a className={styles.daily} href="/daily">
-      <span>Prisha’s Daily <b>Open planner ↗</b></span>
+      <span>✦ Star Planner <b>Open planner ↗</b></span>
       <strong>{next?.text || (current?.tasks.length?'Priorities complete':'Plan your top three')}</strong>
       <small>{current?current.tasks.filter(t=>t.done).length+' / 3 priorities done · '+current.habits+' habits done':'Schedule · Notes · Habit Trail'}</small>
     </a>
