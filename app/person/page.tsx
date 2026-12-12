@@ -1,5 +1,6 @@
 'use client';
 
+import Discover from './Discover';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { metrics, metricNames, ratingMetrics, type Metric, type Observation, type PersonFeed } from '../../lib/person';
 import styles from './person.module.css';
@@ -143,6 +144,22 @@ export default function PersonPage() {
     };
   }, [load]);
 
+  const editionDay = useRef(today());
+  useEffect(() => {
+    function refreshDay() {
+      if (!document.hidden && !busy && !saving && today() !== editionDay.current) {
+        editionDay.current = today();
+        void load(filter);
+      }
+    }
+    const timer = window.setInterval(refreshDay, 60000);
+    document.addEventListener("visibilitychange", refreshDay);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshDay);
+    };
+  }, [busy, saving, load, filter]);
+
   const cursor = feed?.nextCursor;
   useEffect(() => {
     if (!autoLoad || busy || saving || error || !cursor || !sentinel.current ||
@@ -235,6 +252,7 @@ export default function PersonPage() {
           <button className={styles.action} onClick={() => void load(filter)}>Retry</button>
       ) : (
         <>
+          <Discover feed={feed} day={today()} />
           <section className={styles.checkIn} aria-labelledby="check-in-heading" data-check-in={quick}>
             <h2 id="check-in-heading">Quick check-in</h2>
             <div className={styles.categoryPicker} role="group" aria-label="Check-in category">
@@ -363,3 +381,4 @@ export default function PersonPage() {
     </main>
   );
 }
+
