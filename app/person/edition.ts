@@ -3,7 +3,7 @@ import { metrics, ratingMetrics, type Metric } from '../../lib/person';
 
 export type Bite = {
   id: string; topic: string; title: string; text: string;
-  url?: string; quiz?: [string,string,number]; private?: boolean;
+  job?: import("../../lib/boards").Opening; date?: string; url?: string; quiz?: [string,string,number]; private?: boolean;
 };
 export const library: Bite[] = [
   {id:'tail',topic:'Systems',title:'Fast on average. Slow for whom?',text:'Sort 100 requests by latency. The 95th time is the nearest-rank p95. Five requests can still be slower. That’s why a smooth average can hide a frustrating wait.'},

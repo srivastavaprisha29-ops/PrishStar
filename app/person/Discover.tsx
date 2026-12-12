@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import type {PersonFeed} from '../../lib/person';
 import {edition,library,type Bite} from './edition';
+import {useOpenings} from './useOpenings';
 import s from './person.module.css';
 
 const key='prishstar.discovery.v1';
@@ -17,7 +18,8 @@ function Art({index}:{index:number}) {
   </svg>;
 }
 
-function Story({card,index,count,prefs,toggle,move}:{
+function Story({card,index,count,prefs,toggle,move,bookmark,isSaved}:{
+  bookmark:ReturnType<typeof useOpenings>['bookmark'];isSaved:boolean;
   card:Bite;index:number;count:number;prefs:Prefs;toggle:(field:keyof Prefs,id:string)=>void;move:(i:number)=>void;
 }) {
   const [answer,setAnswer]=useState<number|null>(null);
@@ -29,10 +31,13 @@ function Story({card,index,count,prefs,toggle,move}:{
     {card.quiz && <div className={s.tools}>{card.quiz.slice(0,2).map((option,i)=>
       <button key={i} aria-pressed={answer===i} onClick={()=>setAnswer(i)}>{option}</button>)}</div>}
     <div aria-live="polite">{(!card.quiz||answer!==null) && <p>{card.quiz && <strong>{answer===card.quiz[2]?'Exactly. ':'Answer · '+card.quiz[card.quiz[2]]+'. '}</strong>}{card.text}</p>}</div>
-    {card.url && <a href={card.url} target="_blank" rel="noopener noreferrer">Official program ↗</a>}
+    {card.url && <a href={card.url} target="_blank" rel="noopener noreferrer">{card.job?'View listing ↗':'Official program ↗'}</a>}
+    {card.job && isSaved && <label className={s.due}>My deadline
+      <input type="date" value={card.date||''} onChange={e=>{if(card.job) bookmark(card.job,e.target.value);}}/>
+    </label>}
     <div className={s.tools}>
       {card.private?<a href="#check-in-heading">Log now ↓</a>:<>
-        <button aria-pressed={prefs.saved.includes(card.id)} onClick={()=>toggle('saved',card.id)}>{prefs.saved.includes(card.id)?'Saved ✓':'Save'}</button>
+        <button aria-pressed={isSaved} onClick={()=>card.job?bookmark(card.job):toggle('saved',card.id)}>{isSaved?'Saved ✓':'Save'}</button>
         <button aria-pressed={liked} onClick={()=>toggle('favorites',card.topic)}>{liked?'Following ✓':'More like this'}</button>
         <button onClick={()=>toggle('hidden',card.id)}>Hide</button>
       </>}
@@ -44,7 +49,10 @@ function Story({card,index,count,prefs,toggle,move}:{
 
 export default function Discover({feed,day}:{feed:PersonFeed;day:string}) {
   const [prefs,setPrefs]=useState<Prefs>(empty);
-  const [saved,setSaved]=useState(false);
+  const [view,setView]=useState<'mix'|'saved'|'jobs'>('mix');
+  const saved=view==='saved';
+  const jobs=view==='jobs';
+  const openings=useOpenings(day);
   const [temporary,setTemporary]=useState(false);
   const rail=useRef<HTMLDivElement>(null);
   useEffect(()=>{
@@ -68,24 +76,36 @@ export default function Discover({feed,day}:{feed:PersonFeed;day:string}) {
     const el=rail.current?.children[index] as HTMLElement|undefined;
     if(el && rail.current){rail.current.scrollTop=el.offsetTop;el.focus({preventScroll:true});}
   }
-  const cards=saved?library.filter(c=>prefs.saved.includes(c.id)):edition(day,feed,prefs.favorites,prefs.hidden);
+  const savedCards=[...openings.saved,...library.filter(c=>prefs.saved.includes(c.id))];
+  const visible=openings.cards.filter(c=>!prefs.hidden.includes(c.id));
+  const mix=edition(day,feed,prefs.favorites,prefs.hidden);
+  const fresh=visible.filter(c=>!c.date||c.date>=day);
+  const count=prefs.favorites.includes('Opportunities')?2:1;
+  if(fresh.length) mix.splice(2,0,...fresh.slice(0,count));
+  const cards=saved?savedCards:jobs?visible:mix;
   return <section className={s.discover} aria-label="Daily discovery">
     <div className={s.tools}>
-      <button aria-pressed={!saved} onClick={()=>setSaved(false)}>For you</button>
-      <button aria-pressed={saved} onClick={()=>setSaved(true)}>Saved · {prefs.saved.length}</button>
+      <button aria-pressed={view==='mix'} onClick={()=>setView('mix')}>For you</button>
+      <button aria-pressed={jobs} onClick={()=>setView('jobs')}>Internships</button>
+      <button aria-pressed={saved} onClick={()=>setView('saved')}>Saved · {savedCards.length}</button>
       <a href="#check-in-heading">Check in ↓</a>
     </div>
-    <div ref={rail} key={String(saved)} className={s.rail} aria-label="Swipe up for another card" role="region" tabIndex={0}>
-      {cards.map((card,index)=><Story key={card.id} {...{card,index,prefs,toggle,move}} count={cards.length}/>)}
+    {jobs && <div className={s.boardInfo}>
+      <small role="status">{openings.status}</small>
+      <button onClick={openings.reload}>Refresh</button>
+      <small>Technical internships · Bengaluru, Paris and remote roles first. Verify eligibility and dates on the listing. Save to add a deadline.</small>
+    </div>}
+    <div ref={rail} key={view} className={s.rail} aria-label="Swipe up for another card" role="region" tabIndex={0}>
+      {cards.map((card,index)=><Story key={card.id} bookmark={openings.bookmark} isSaved={savedCards.some(item=>item.id===card.id)} {...{card,index,prefs,toggle,move}} count={cards.length}/>)}
       <article tabIndex={-1} className={s.story}>
         <div className={s.kicker}>PrishStar / Pause</div>
-        <h3>{saved?(cards.length?'End of saved cards':'Save a card to revisit it.'):'That’s today’s mix.'}</h3>
-        <p>{saved?'Bookmarks live on this device.':'The mix rotates daily. Take a break or add a quick check-in.'}</p>
+        <h3>{jobs?(cards.length?'End of matches':'Internship radar'):saved?(cards.length?'End of saved cards':'Save a card to revisit it.'):'That’s today’s mix.'}</h3>
+        <p>{jobs?'Check the daily mix for research and open-source programs.':saved?'Bookmarks live on this device.':'The mix rotates daily. Take a break or add a quick check-in.'}</p>
         <div className={s.tools}><a href="#check-in-heading">Quick check-in ↓</a>
-          <button onClick={()=>{if(saved)setSaved(false);else move(0);}}>Back to start</button></div>
+          <button onClick={()=>{if(saved||jobs)setView('mix');else move(0);}}>Back to start</button></div>
       </article>
     </div>
-    <small>{temporary?'Preferences are temporary.':'Swipe up · Preferences stay on this device.'}</small>
+    <small>{temporary||openings.temporary?'Preferences are temporary.':'Swipe up · Preferences stay on this device.'}</small>
     {prefs.hidden.length>0 && <button onClick={()=>update({...prefs,hidden:[]})}>Restore hidden ({prefs.hidden.length})</button>}
   </section>;
 }

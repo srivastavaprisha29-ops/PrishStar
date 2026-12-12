@@ -279,3 +279,8 @@
   .story p { font-size:15px; }
 }
 @media (prefers-reduced-motion:reduce) { .art > * { animation:none; } }
+.boardInfo, .due { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+.boardInfo small { flex:1 1 65%; }
+.due { color:var(--ink); font:13px system-ui,sans-serif; }
+.due input { background:#151022; color:white; color-scheme:dark; padding:8px; border:1px solid #ffffff40; border-radius:10px; min-height:44px; }
+.story h3, .story p { overflow-wrap:anywhere; max-width:100%; }

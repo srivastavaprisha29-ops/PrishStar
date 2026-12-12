@@ -1,0 +1,33 @@
+name: Discovery checks
+on:
+  push:
+    branches: [main]
+    paths: ['lib/boards.ts', 'app/api/opportunities/**', 'app/person/**', 'tests/opportunities.test.mjs', '.github/workflows/discovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  boards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify filtering, fallback and deadlines
+        run: node --experimental-strip-types --test tests/opportunities.test.mjs
+      - name: Check public Greenhouse feeds
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import {boards,getReport} from './lib/boards.ts';
+          const {jobs,failed}=await getReport();
+          for (const board of Object.keys(boards)) {
+            const status=failed.includes(board)?'unavailable':jobs.filter(j=>j.board===board).length+' matches';
+            console.log(board, status);
+          }
+          if(failed.length) console.log('::warning::Unavailable boards: '+failed.join(', '));
+          if(failed.length===Object.keys(boards).length) process.exitCode=1;
+          JS
