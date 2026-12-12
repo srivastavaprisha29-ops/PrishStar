@@ -1,7 +1,12 @@
 export async function verifyPosting(url,password){
  const login=await fetch(url+'/api/owner',{method:'POST',headers:{'Content-Type':'application/json',Origin:url},body:JSON.stringify({password})});if(!login.ok)throw Error('Owner sign-in check failed');const cookie=login.headers.get('set-cookie')?.split(';')[0];if(!cookie)throw Error('Owner cookie missing');
  const owner={'Content-Type':'application/json',Cookie:cookie,Origin:url};
- const anon=await fetch(url+'/daily');
+ let anon=await fetch(url+'/daily');
+ // The edge may briefly serve the previous Worker version after publish.
+ for(let retry=0;anon.status===404 && retry<5;retry++){
+  await new Promise(resolve=>setTimeout(resolve,2000));
+  anon=await fetch(url+'/daily');
+ }
  if(anon.status!==403||!anon.headers.get('cache-control')?.includes('no-store'))throw Error('Daily privacy check failed: '+anon.status);
  const planner=await fetch(url+'/daily',{headers:owner});
  if(!planner.ok||!planner.headers.get('content-type')?.includes('text/html')||!(await planner.text()).includes('id="habit-trail"'))throw Error('Daily dashboard check failed: '+planner.status);

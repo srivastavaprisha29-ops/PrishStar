@@ -1,9 +1,16 @@
+import {GET as dailyRead, POST as dailyWrite} from '../app/daily/route';
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    const path = new URL(request.url).pathname;
+    if (path === '/daily' || path === '/daily/') {
+      if (request.method === 'GET') return dailyRead(request);
+      if (request.method === 'POST') return dailyWrite(request);
+      return new Response(null, { status: 405, headers: { Allow: 'GET, POST' } });
+    }
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.
@@ -28,3 +35,4 @@ const worker = {
 };
 
 export default worker;
+
