@@ -132,3 +132,18 @@ pnpm run build
 ```
 
 Deployment checks cover anonymous access restrictions, owner login, uploads, immediate story/feed publication, public media access, unpublishing, and deletion. Verification entries are removed after the checks.
+
+
+## Prisha’s Daily
+
+Sign in and open My life feed → Open planner. The owner-only /daily dashboard
+uses a single revisioned D1 record from drizzle/0003_daily_planner.sql.
+The feed preview shows the next priority and completed habits. Checkmarks do
+not create duplicate workout or water observations. Local audio files remain on
+the device. Daily has a separate JSON export from the public archive.
+
+On the original browser, open https://srivastavaprisha29-ops.github.io/Prisha-s-Daily-/
+and choose Export for PrishStar. In Daily on PrishStar choose Import Daily and
+select the JSON backup. Keep it private. Import keeps existing checkmarks,
+merges lists and notes, and stops before writing if any day exceeds three priorities.
+If another tab saves first, export the unsaved copy before reloading.

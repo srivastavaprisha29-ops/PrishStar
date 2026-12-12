@@ -1,5 +1,6 @@
 'use client';
 
+import DailyPreview from './DailyPreview';
 import Discover from './Discover';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { metrics, metricNames, ratingMetrics, type Metric, type Observation, type PersonFeed } from '../../lib/person';
@@ -252,6 +253,7 @@ export default function PersonPage() {
           <button className={styles.action} onClick={() => void load(filter)}>Retry</button>
       ) : (
         <>
+          <DailyPreview day={today()} />
           <Discover feed={feed} day={today()} />
           <section className={styles.checkIn} aria-labelledby="check-in-heading" data-check-in={quick}>
             <h2 id="check-in-heading">Quick check-in</h2>
@@ -381,4 +383,5 @@ export default function PersonPage() {
     </main>
   );
 }
+
 

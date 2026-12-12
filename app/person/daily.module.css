@@ -1,0 +1,9 @@
+.daily {
+  display:grid; gap:8px; padding:18px 20px; margin:0 0 20px; color:#ffeff5;
+  background:linear-gradient(90deg,#251022 10%,#321829eb 54%,#33172b96),url('/daily-neighborhood.jpg') center 56% / cover;
+  border:1px solid #996181; border-radius:22px; text-decoration:none;
+}
+.daily span {display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font:italic 20px Georgia,serif;}
+.daily b,.daily small {font:500 13px/1.5 system-ui,sans-serif;color:#ffdfef;}
+.daily strong {font:500 20px/1.3 system-ui,sans-serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.daily:hover,.daily:focus-visible {border-color:#fcb6d7;}

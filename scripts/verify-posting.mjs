@@ -1,6 +1,14 @@
 export async function verifyPosting(url,password){
  const login=await fetch(url+'/api/owner',{method:'POST',headers:{'Content-Type':'application/json',Origin:url},body:JSON.stringify({password})});if(!login.ok)throw Error('Owner sign-in check failed');const cookie=login.headers.get('set-cookie')?.split(';')[0];if(!cookie)throw Error('Owner cookie missing');
  const owner={'Content-Type':'application/json',Cookie:cookie,Origin:url};
+ const anon=await fetch(url+'/daily');
+ if(anon.status!==403||!anon.headers.get('cache-control')?.includes('no-store'))throw Error('Daily privacy check failed: '+anon.status);
+ const planner=await fetch(url+'/daily',{headers:owner});
+ if(!planner.ok||!planner.headers.get('content-type')?.includes('text/html')||!(await planner.text()).includes('id="habit-trail"'))throw Error('Daily dashboard check failed: '+planner.status);
+ const summary=await fetch(url+'/daily?summary='+new Date().toISOString().slice(0,10),{headers:owner});
+ if(!summary.ok||!Array.isArray((await summary.json()).tasks))throw Error('Daily summary check failed');
+ const invalid=await fetch(url+'/daily',{method:'POST',headers:owner,body:'{}'});
+ if(invalid.status!==400)throw Error('Daily payload guard failed: '+invalid.status);
  for(const kind of ['story','photo']){let id;try{
   const bytes=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64');
   const media=await fetch(url+'/api/media',{method:'POST',headers:{Cookie:cookie,Origin:url,'Content-Type':'image/gif','X-Upload-Kind':kind,'X-Upload-Size':String(bytes.length)},body:bytes});if(!media.ok)throw Error('Upload check failed');const asset=await media.json();const assets=[asset.url];
@@ -14,3 +22,4 @@ export async function verifyPosting(url,password){
  }
  console.log('Story/feed upload, immediate publication, public media/cover/music, take-down, and deletion checks passed.');
 }
+
