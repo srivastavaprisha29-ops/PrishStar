@@ -44,5 +44,52 @@ export function edition(day: string, feed: PersonFeed, favorites: string[], hidd
       title:label+' · '+Number(stat.value.toFixed(2))+' '+unit,
       text:(avg?'Average':'Total')+' across '+stat.days+' logged '+(stat.days===1?'day':'days')+' in the last week. '+(!avg && stat.days>1?'That’s '+perDay+' '+unit+' per logged day. ':'')+'Missing days aren’t counted as zero.'});
   }
-  return picks;
+  const personal=personalCards(day,feed).filter(c=>!hidden.includes(c.id));
+  const remaining=rotate(pool).filter(c=>!picks.includes(c));
+  const combined:Bite[]=[];
+  const discovery=[...picks,...remaining];
+  for(let i=0;i<Math.max(personal.length,discovery.length);i++){if(personal[i])combined.push(personal[i]);if(discovery[i])combined.push(discovery[i]);}
+  return combined.filter(c=>!hidden.includes(c.id));
 }
+
+const guidance: Partial<Record<Metric,[string,string,string]>> = {
+ sleep:['Protect a consistent bedtime.','Sleep supports attention and memory.','A single short night does not establish a sleep disorder.'],
+ water:['Keep water accessible during work.','Hydration supports normal bodily function.','Needs vary with activity, weather and health; logs may be incomplete.'],
+ focus:['Choose one concrete deliverable for your next session.','A defined outcome makes focused time easier to evaluate.','Time logged does not prove work quality.'],
+ scrolling:['Try replacing one optional scrolling session with a chosen activity.','Intentional breaks can make attention easier to manage.','Recreation is not inherently wasted time.'],
+ reading:['Write one sentence about what you learned.','Retrieval helps consolidate learning.','Minutes alone do not measure comprehension.'],
+ workout:['Choose movement that fits your recovery and schedule.','Regular movement supports health.','Avoid treating a single log as a fitness assessment.'],
+ mood:['Notice the context around your rating.','Reflection can help identify recurring situations.','A rating is not a mental health diagnosis.'],
+ stress:['Identify one manageable next action or take a break.','Breaking tasks down can reduce perceived overload.','Persistent distress deserves appropriate support.'],
+ energy:['Match demanding work to when you feel alert.','Energy varies across the day.','A low rating alone cannot establish a medical cause.'],
+ caffeine:['Notice whether late caffeine affects your sleep.','Caffeine can interfere with sleep.','Cup sizes and caffeine content vary.']
+};
+export function personalCards(day:string,feed:PersonFeed):Bite[] {
+ const cards:Bite[]=[];
+ for(const stat of feed.week){
+  if(!stat.days||!Object.prototype.hasOwnProperty.call(metrics,stat.metric)||['custom','note'].includes(stat.metric))continue;
+  const metric=stat.metric as Metric;
+  const spec=metrics[metric];
+  const average=metric==='sleep'||ratingMetrics.includes(metric);
+  const value=Number(stat.value.toFixed(2));
+  const base=spec.label+': '+value+' '+spec.unit+' ('+(average?'average':'total')+' across '+stat.days+' logged days).';
+  const advice=guidance[metric];
+  cards.push({id:day+'-'+metric+'-observation',topic:'Your patterns',title:spec.label+' in your week',text:base+' Missing days are not zero.',private:true});
+  if(advice){
+   cards.push({id:day+'-'+metric+'-action',topic:'Your next action',title:advice[0],text:base+' '+advice[1],private:true});
+   cards.push({id:day+'-'+metric+'-caution',topic:'Your perspective',title:'What '+spec.label.toLowerCase()+' cannot tell you',text:base+' '+advice[2],private:true});
+  }
+ }
+ return cards;
+}
+const recommendations:Bite[]=[
+ {id:'book-ddia',topic:'Books',title:'Designing Data-Intensive Applications',text:'Martin Kleppmann. Explore replication and consistency if you enjoy systems engineering. Try explaining one trade-off after reading.'},
+ {id:'book-money',topic:'Books',title:'The Psychology of Money',text:'Morgan Housel. Explore how behavior shapes financial decisions; reflect on one habit rather than treating anecdotes as investment advice.'},
+ {id:'book-deep',topic:'Books',title:'Deep Work',text:'Cal Newport. Try one distraction-free session and evaluate whether it helps your own work.'},
+ {id:'music-satie',topic:'Music',title:'Gymnopédie No. 1',text:'Erik Satie. A quiet piano piece to try during a reading break.'},
+ {id:'music-debussy',topic:'Music',title:'Clair de Lune',text:'Claude Debussy. Try this impressionist piano piece for a reflective evening.'},
+ {id:'music-bach',topic:'Music',title:'Goldberg Variations',text:'J. S. Bach. Explore how a musical idea changes through variations.'},
+ {id:'food-variety',topic:'Nutrition',title:'Build variety into your meals',text:'Consider a mix of vegetables, fruit, grains and protein sources that suit your preferences. One meal cannot establish nutritional adequacy.'},
+ {id:'food-log',topic:'Nutrition',title:'What did you actually eat?',text:'Use a note to record meals and preferences. Food descriptions are more informative than a guessed calorie total.'}
+];
+library.push(...recommendations);
