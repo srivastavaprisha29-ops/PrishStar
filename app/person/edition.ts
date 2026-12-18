@@ -93,3 +93,211 @@ const recommendations:Bite[]=[
  {id:'food-log',topic:'Nutrition',title:'What did you actually eat?',text:'Use a note to record meals and preferences. Food descriptions are more informative than a guessed calorie total.'}
 ];
 library.push(...recommendations);
+
+// Short cultural discovery cards, curated for variety.
+library.push(...[
+  {
+    "id": "culture-books-0",
+    "topic": "Books",
+    "title": "White Nights — Dostoevsky",
+    "text": "A short story about loneliness, imagination and fleeting intimacy."
+  },
+  {
+    "id": "culture-books-1",
+    "topic": "Books",
+    "title": "The Stranger — Albert Camus",
+    "text": "Explore absurdism through a narrator whose emotional responses unsettle society."
+  },
+  {
+    "id": "culture-books-2",
+    "topic": "Books",
+    "title": "A Room of One’s Own — Virginia Woolf",
+    "text": "An essay about the material conditions that enable creative independence."
+  },
+  {
+    "id": "culture-books-3",
+    "topic": "Books",
+    "title": "The Bell Jar — Sylvia Plath",
+    "text": "A novel about identity and social expectations; includes difficult mental-health themes."
+  },
+  {
+    "id": "culture-books-4",
+    "topic": "Books",
+    "title": "The Little Prince — Antoine de Saint-Exupéry",
+    "text": "A fable about friendship, responsibility and seeing beyond appearances."
+  },
+  {
+    "id": "culture-books-5",
+    "topic": "Books",
+    "title": "Invisible Cities — Italo Calvino",
+    "text": "Imaginary cities become ways of thinking about memory and desire."
+  },
+  {
+    "id": "culture-books-6",
+    "topic": "Books",
+    "title": "The Creative Act — Rick Rubin",
+    "text": "Explore creativity as a way of noticing rather than merely producing."
+  },
+  {
+    "id": "culture-books-7",
+    "topic": "Books",
+    "title": "The Design of Everyday Things — Don Norman",
+    "text": "Notice how everyday objects communicate what actions are possible."
+  },
+  {
+    "id": "culture-books-8",
+    "topic": "Books",
+    "title": "Gödel, Escher, Bach — Douglas Hofstadter",
+    "text": "Explore self-reference through mathematics, art and music."
+  },
+  {
+    "id": "culture-books-9",
+    "topic": "Books",
+    "title": "The Myth of Sisyphus — Albert Camus",
+    "text": "An essay exploring meaning in an absurd world."
+  },
+  {
+    "id": "culture-books-10",
+    "topic": "Books",
+    "title": "Pride and Prejudice — Jane Austen",
+    "text": "Observe how first impressions and social expectations distort judgment."
+  },
+  {
+    "id": "culture-books-11",
+    "topic": "Books",
+    "title": "The Picture of Dorian Gray — Oscar Wilde",
+    "text": "A novel about beauty, vanity and moral responsibility."
+  },
+  {
+    "id": "culture-music-0",
+    "topic": "Music",
+    "title": "Libertango — Astor Piazzolla",
+    "text": "Hear tango transformed through jazz and classical influences."
+  },
+  {
+    "id": "culture-music-1",
+    "topic": "Music",
+    "title": "Oblivion — Astor Piazzolla",
+    "text": "Listen for the lyrical melody and restrained melancholy."
+  },
+  {
+    "id": "culture-music-2",
+    "topic": "Music",
+    "title": "Take Five — Dave Brubeck Quartet",
+    "text": "Count five beats per measure; Paul Desmond composed this jazz standard."
+  },
+  {
+    "id": "culture-music-3",
+    "topic": "Music",
+    "title": "So What — Miles Davis",
+    "text": "Notice the spacious phrasing and modal harmony."
+  },
+  {
+    "id": "culture-music-4",
+    "topic": "Music",
+    "title": "La vie en rose — Édith Piaf",
+    "text": "Try recognizing French words while listening to this chanson."
+  },
+  {
+    "id": "culture-music-5",
+    "topic": "Music",
+    "title": "Arabesque No. 1 — Debussy",
+    "text": "Listen for the flowing piano texture."
+  },
+  {
+    "id": "culture-music-6",
+    "topic": "Music",
+    "title": "Spiegel im Spiegel — Arvo Pärt",
+    "text": "Notice how sparse musical material creates space."
+  },
+  {
+    "id": "culture-music-7",
+    "topic": "Music",
+    "title": "The Four Seasons — Vivaldi",
+    "text": "Listen for musical depictions of weather and nature."
+  },
+  {
+    "id": "culture-art-0",
+    "topic": "Art",
+    "title": "Nighthawks — Edward Hopper",
+    "text": "Empty streets and artificial light suggest urban isolation."
+  },
+  {
+    "id": "culture-art-1",
+    "topic": "Art",
+    "title": "Impression, Sunrise — Claude Monet",
+    "text": "This painting helped give Impressionism its name."
+  },
+  {
+    "id": "culture-art-2",
+    "topic": "Art",
+    "title": "The Great Wave — Hokusai",
+    "text": "Notice the contrast between the immense wave and distant Mount Fuji."
+  },
+  {
+    "id": "culture-art-3",
+    "topic": "Art",
+    "title": "The Kiss — Gustav Klimt",
+    "text": "Gold ornament and patterned surfaces frame an intimate embrace."
+  },
+  {
+    "id": "culture-art-4",
+    "topic": "Art",
+    "title": "The Persistence of Memory — Salvador Dalí",
+    "text": "Melting clocks challenge ordinary perceptions of time."
+  },
+  {
+    "id": "culture-art-5",
+    "topic": "Art",
+    "title": "The Starry Night — Vincent van Gogh",
+    "text": "Notice how directional brushwork creates movement in the sky."
+  },
+  {
+    "id": "culture-art-6",
+    "topic": "Art",
+    "title": "Las Meninas — Diego Velázquez",
+    "text": "Ask who is looking at whom in this complex composition."
+  },
+  {
+    "id": "culture-art-7",
+    "topic": "Art",
+    "title": "Girl with a Pearl Earring — Vermeer",
+    "text": "Notice how light and a dark background direct attention toward the face."
+  },
+  {
+    "id": "culture-lifestyle-0",
+    "topic": "Lifestyle",
+    "title": "A quieter morning",
+    "text": "Try reading a page before opening notifications."
+  },
+  {
+    "id": "culture-lifestyle-1",
+    "topic": "Lifestyle",
+    "title": "A small museum moment",
+    "text": "Spend a minute observing one artwork before reading its description."
+  },
+  {
+    "id": "culture-lifestyle-2",
+    "topic": "Lifestyle",
+    "title": "Make a listening ritual",
+    "text": "Choose one song and listen without multitasking."
+  },
+  {
+    "id": "culture-lifestyle-3",
+    "topic": "Lifestyle",
+    "title": "Notice your surroundings",
+    "text": "Find three colors you would use in a painting."
+  },
+  {
+    "id": "culture-lifestyle-4",
+    "topic": "Lifestyle",
+    "title": "A tiny reading habit",
+    "text": "Read one page and write down one idea worth keeping."
+  },
+  {
+    "id": "culture-lifestyle-5",
+    "topic": "Lifestyle",
+    "title": "A walk without a destination",
+    "text": "If safe and convenient, take a short walk simply to observe your surroundings."
+  }
+]);
