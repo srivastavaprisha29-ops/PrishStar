@@ -2,7 +2,7 @@ import type { PersonFeed } from '../../lib/person';
 import { metrics, ratingMetrics, type Metric } from '../../lib/person';
 
 export type Bite = {
-  id: string; topic: string; title: string; text: string;
+  id: string; topic: string; title: string; text: string; image?: string;
   job?: import("../../lib/boards").Opening; date?: string; url?: string; quiz?: [string,string,number]; private?: boolean;
 };
 export const library: Bite[] = [
