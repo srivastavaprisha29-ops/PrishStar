@@ -37,9 +37,9 @@ function Story({card,index,count,prefs,toggle,move,bookmark,isSaved}:{
 }) {
   const [answer,setAnswer]=useState<number|null>(null);
   const liked=prefs.favorites.includes(card.topic);
-  return <article data-discovery-id={card.id.startsWith("wiki-")?card.id:undefined} className={s.story} tabIndex={-1} aria-label={card.topic+' '+(index+1)+' of '+count}>
-    <div className={s.kicker}>{card.topic}<span>{String(index+1).padStart(2,'0')} / {count}</span></div>
-    {card.image?<img src={card.image} alt="" loading="lazy" style={{width:'100%',height:'clamp(100px,24vh,220px)',objectFit:'contain'}}/>:<Art index={index}/>}
+  return <article data-discovery-id={card.id.startsWith("wiki-")?card.id:undefined} className={s.story} data-format={card.image?"visual":card.private?"personal":card.quiz?"quiz":"editorial"} tabIndex={-1} aria-label={card.topic+' '+(index+1)+' of '+count}>
+    <div className={s.kicker}>{card.topic}<span>{Math.max(5,Math.ceil(card.text.split(/\s+/).length/3))} sec · {String(index+1).padStart(2,'0')}</span></div>
+    {card.image?<img src={card.image} alt="" loading="lazy" className={s.reelImage}/>:<Art index={index}/>}
     <h3>{card.title}</h3>
     {card.quiz && <div className={s.tools}>{card.quiz.slice(0,2).map((option,i)=>
       <button key={i} aria-pressed={answer===i} onClick={()=>setAnswer(i)}>{option}</button>)}</div>}
