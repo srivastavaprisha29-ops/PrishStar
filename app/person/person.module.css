@@ -318,3 +318,20 @@
 .shell .discover button:hover,.shell .discover a:hover {background:#a92d70;color:white;}
 .shell .today ul:not(.weekStrip) {grid-template-columns:repeat(auto-fit,minmax(126px,1fr));}
 .shell .today ul:not(.weekStrip) li {aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;overflow:auto;}
+
+/* Vertical editorial reels, with distinct visual and personal treatments. */
+.shell .rail {width:min(100%,440px);margin:12px auto 8px;height:min(80svh,760px);overscroll-behavior-y:contain;}
+.shell .story {position:relative;isolation:isolate;justify-content:flex-start;gap:12px;padding:clamp(14px,4vw,24px);min-height:100%;overflow:hidden;}
+.shell .story .kicker {font-size:10px;letter-spacing:.09em;}
+.shell .story h3 {font-size:clamp(27px,6vw,40px);line-height:1.05;}
+.shell .story p {font-size:clamp(14px,3.5vw,16px);line-height:1.45;}
+.reelImage {display:block;width:100%;height:clamp(130px,30svh,280px);object-fit:contain;background:#100a13;border:1px solid #a14c7f;}
+.shell .story[data-format="visual"] {background:linear-gradient(155deg,#35142c,#100a13 70%);}
+.shell .story[data-format="personal"] {background:radial-gradient(ellipse at 20% 20%,#822858,transparent 65%),#160c1b;}
+.shell .story[data-format="personal"] h3 {color:#ff9ed1;}
+.shell .story[data-format="quiz"] {background:radial-gradient(ellipse at 80% 20%,#52336e,transparent 65%),#140b19;}
+.shell .story[data-format="editorial"] .art {height:clamp(80px,19svh,170px);}
+.shell .story .tools:last-child {width:100%;padding-top:8px;border-top:1px solid #a14c7f66;}
+.shell .story .tools:last-child button {min-height:44px;}
+@media(max-width:480px){.shell .rail{height:78svh;}.shell .story{gap:9px;}.reelImage{height:clamp(110px,26svh,220px);}}
+@media(prefers-reduced-motion:no-preference){.reelImage{animation:reelReveal .45s ease-out;}@keyframes reelReveal{from{opacity:.5;transform:scale(.985)}to{opacity:1;transform:scale(1)}}}
