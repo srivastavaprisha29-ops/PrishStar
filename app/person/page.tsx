@@ -27,6 +27,22 @@ const hours = (...values: number[]) => values.map((value) => [value, value + ' h
 const rating = (...labels: string[]) => labels.map((label, index) => [index + 1, label] as const);
 
 const checkIns = {
+  fruit: { icon: '✦', prompt: "How much fruit are you logging?", options: [[0,"0 servings"],[1,"1 servings"],[2,"2 servings"],[3,"3 servings"],[4,"4 servings"],[5,"5 servings"]] },
+  vegetables: { icon: '✦', prompt: "How much vegetables are you logging?", options: [[0,"0 servings"],[1,"1 servings"],[2,"2 servings"],[3,"3 servings"],[4,"4 servings"],[5,"5 servings"]] },
+  meals: { icon: '✦', prompt: "How much meals are you logging?", options: [[0,"0 meals"],[1,"1 meals"],[2,"2 meals"],[3,"3 meals"],[4,"4 meals"],[5,"5 meals"]] },
+  home_meals: { icon: '✦', prompt: "How much home-cooked meals are you logging?", options: [[0,"0 meals"],[1,"1 meals"],[2,"2 meals"],[3,"3 meals"],[4,"4 meals"],[5,"5 meals"]] },
+  pages: { icon: '✦', prompt: "How much pages read are you logging?", options: [[5,"5 pages"],[10,"10 pages"],[20,"20 pages"],[30,"30 pages"],[50,"50 pages"],[100,"100 pages"]] },
+  french: { icon: '✦', prompt: "How much french practice are you logging?", options: minutes(5, 10, 15, 30, 45, 60) },
+  research: { icon: '✦', prompt: "How much research are you logging?", options: minutes(5, 10, 15, 30, 45, 60) },
+  coding: { icon: '✦', prompt: "How much coding practice are you logging?", options: minutes(5, 10, 15, 30, 45, 60) },
+  music: { icon: '✦', prompt: "How much music listening are you logging?", options: minutes(5, 10, 15, 30, 45, 60) },
+  guitar: { icon: '✦', prompt: "How much guitar practice are you logging?", options: minutes(5, 10, 15, 30, 45, 60) },
+  art: { icon: '✦', prompt: "How much art practice are you logging?", options: minutes(5, 10, 15, 30, 45, 60) },
+  film: { icon: '✦', prompt: "How much film watching are you logging?", options: minutes(5, 10, 15, 30, 45, 60) },
+  dental: { icon: '✦', prompt: "How much dental care are you logging?", options: [[0,"0 sessions"],[1,"1 sessions"],[2,"2 sessions"],[3,"3 sessions"],[4,"4 sessions"],[5,"5 sessions"]] },
+  journaling: { icon: '✦', prompt: "How much journaling are you logging?", options: minutes(5, 10, 15, 30, 45, 60) },
+  quiet: { icon: '✦', prompt: "How much quiet time are you logging?", options: minutes(5, 10, 15, 30, 45, 60) },
+  chores: { icon: '✦', prompt: "How much personal chores are you logging?", options: minutes(5, 10, 15, 30, 45, 60) },
   water: { icon: '💧', prompt: 'How much did you drink?', options: [[150, '150 mL'], [250, '250 mL'], [330, '330 mL'], [500, '500 mL'], [750, '750 mL'], [1000, '1 L'], [1500, '1.5 L']] },
   sleep: { icon: '🌙', prompt: 'How long did you sleep?', options: hours(4, 5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 10) },
   sleep_quality: { icon: '🛌', prompt: 'How restful was your sleep?', options: rating('Restless', 'Poor', 'Okay', 'Good', 'Deep') },
@@ -50,6 +66,10 @@ const checkIns = {
 type QuickMetric = keyof typeof checkIns;
 
 const categories = {
+  'Nutrition': ["fruit","vegetables","meals","home_meals"],
+  'Learning': ["pages","french","research","coding"],
+  'Culture': ["music","guitar","art","film"],
+  'Lifestyle': ["dental","journaling","quiet","chores"],
   'Body': ['water', 'sleep', 'sleep_quality', 'caffeine'],
   'Move': ['workout', 'steps', 'walking', 'stretching'],
   'Mind': ['mood', 'energy', 'stress', 'meditation'],
@@ -68,7 +88,7 @@ function AmountSlider({ metric, disabled, onSave }: {
   const spec = metrics[metric];
   const [value, setValue] = useState<number>(options[0][0]);
   const limits: Partial<Record<QuickMetric, number>> = { water: 3000, sleep: 24, steps: 30000, caffeine: 10 };
-  const max = limits[metric] ?? 240;
+  const max = Math.min(spec.max, limits[metric] ?? 240);
   const step = metric === 'water' ? 10 : metric === 'steps' ? 100 : metric === 'sleep' ? 0.5 : spec.step;
 
   return (
