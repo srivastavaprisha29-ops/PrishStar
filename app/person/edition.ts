@@ -53,6 +53,17 @@ export function edition(day: string, feed: PersonFeed, favorites: string[], hidd
 }
 
 const guidance: Partial<Record<Metric,[string,string,string]>> = {
+ fruit:["Try a fruit you enjoy.","Fruit can contribute fibre and micronutrients.","A serving count alone does not describe your diet."],
+ vegetables:["Try a different vegetable with a meal.","Variety can help broaden nutrient intake.","Logs do not establish nutritional adequacy."],
+ pages:["Save one idea from your reading.","Recall helps turn reading into learning.","Page counts do not measure comprehension."],
+ french:["Use one new phrase aloud.","Active recall reinforces vocabulary.","Minutes alone do not establish proficiency."],
+ research:["Write one testable question.","Clear questions help guide experiments.","Time spent is not evidence of a result."],
+ coding:["Finish one small testable task.","Feedback helps reveal misunderstandings.","Hours do not measure code quality."],
+ music:["Explore a contrasting musical genre.","Comparing styles can sharpen listening.","Listening time does not measure enjoyment."],
+ guitar:["Practise a difficult phrase slowly.","Focused repetition can build fluency.","Stop if playing causes pain."],
+ art:["Try a small study of light or colour.","Observation builds visual vocabulary.","Creative work need not be measured by output."],
+ quiet:["Make room for a quiet activity you enjoy.","Unstructured time can be restorative.","Quiet time is a preference, not an obligation."],
+ journaling:["Write one observation and one question.","Reflection can help clarify priorities.","You need not record private details."],
  sleep:['Protect a consistent bedtime.','Sleep supports attention and memory.','A single short night does not establish a sleep disorder.'],
  water:['Keep water accessible during work.','Hydration supports normal bodily function.','Needs vary with activity, weather and health; logs may be incomplete.'],
  focus:['Choose one concrete deliverable for your next session.','A defined outcome makes focused time easier to evaluate.','Time logged does not prove work quality.'],
